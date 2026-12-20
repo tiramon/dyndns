@@ -29,6 +29,12 @@ verändern; möglichst ein separates Projekt mit minimalen Rechten verwenden.
    erfolgreich abgeschlossen sein. Das GHCR-Paket muss öffentlich sein oder
    in Portainer eine Registry-Anmeldung eingerichtet werden.
 
+   Falls der Tag-Push keinen Workflow startet, kann er unter **Actions →
+   Build and publish image → Run workflow** manuell gestartet werden: Als
+   Branch `main` und als `version` den bereits existierenden Git-Tag auswählen
+   bzw. eintragen. Der Workflow baut den Code genau dieses Tags. Bestehende
+   Image-Versionen nicht absichtlich erneut veröffentlichen.
+
 2. In Portainer unter **Stacks → Add stack → Git repository** das Repository
    `https://github.com/tiramon/dyndns.git`, Branch `main` und Compose-Pfad
    `compose.yaml` auswählen. Der Stack verwendet ein fertiges Image und
