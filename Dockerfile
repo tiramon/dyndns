@@ -14,5 +14,8 @@ RUN php -r 'exit(extension_loaded("curl") && extension_loaded("sqlite3") ? 0 : 1
 
 COPY apache-logging.conf /etc/apache2/conf-available/dyndns-logging.conf
 COPY php-security.ini /usr/local/etc/php/conf.d/dyndns-security.ini
-RUN a2enconf dyndns-logging
+COPY config/hetzner_dyndns.config.php /var/www/html/hetzner_dyndns.config.php
+RUN chown -R root:root /var/www/html \
+    && chmod 755 /var/www/html \
+    && a2enconf dyndns-logging
 

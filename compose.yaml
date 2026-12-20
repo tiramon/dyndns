@@ -1,18 +1,23 @@
 services:
   bridge:
-    image: dyndns-bridge:local
-    build: .
+    image: ghcr.io/tiramon/dyndns:latest
     restart: unless-stopped
+    environment: &bridge-environment
+      DDNS_AUTH_USER: ${DDNS_AUTH_USER:-update}
+      DDNS_AUTH_PASSWORD: ${DDNS_AUTH_PASSWORD:?Set DDNS_AUTH_PASSWORD}
+      HETZNER_ZONE: ${HETZNER_ZONE:?Set HETZNER_ZONE}
+      HETZNER_API_TOKEN: ${HETZNER_API_TOKEN:?Set HETZNER_API_TOKEN}
+      DDNS_TTL: ${DDNS_TTL:-300}
     ports:
       # The reverse proxy on the server terminates HTTPS.
       - "127.0.0.1:18080:80"
     volumes:
-      - ./config/hetzner_dyndns.config.php:/var/www/html/hetzner_dyndns.config.php:ro
       - dyndns-data:/var/lib/dyndns
 
   retry:
-    image: dyndns-bridge:local
+    image: ghcr.io/tiramon/dyndns:latest
     restart: unless-stopped
+    environment: *bridge-environment
     user: "33:33"
     entrypoint: ["/bin/sh", "-c"]
     command:
@@ -22,7 +27,6 @@ services:
           sleep 300
         done
     volumes:
-      - ./config/hetzner_dyndns.config.php:/var/www/html/hetzner_dyndns.config.php:ro
       - dyndns-data:/var/lib/dyndns
 
 volumes:

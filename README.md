@@ -21,42 +21,35 @@ AAAA-RRsets. Verwende eigene Einträge, die nicht für andere Zwecke gebraucht
 werden. Das API-Token kann je nach Projektberechtigung auch andere Ressourcen
 verändern; möglichst ein separates Projekt mit minimalen Rechten verwenden.
 
-## Einrichtung
+## Einrichtung mit Portainer
 
-1. Konfiguration erstellen:
+1. Die GitHub Action `Build and publish image` baut bei Änderungen auf `main`
+   das Image `ghcr.io/tiramon/dyndns:latest`. Nach dem ersten Push muss der
+   Workflow erfolgreich abgeschlossen sein. Das GHCR-Paket muss öffentlich
+   sein oder in Portainer eine Registry-Anmeldung eingerichtet werden.
 
-   ```sh
-   cp config/hetzner_dyndns.config.php.example config/hetzner_dyndns.config.php
-   ```
+2. In Portainer unter **Stacks → Add stack → Git repository** das Repository
+   `https://github.com/tiramon/dyndns.git`, Branch `main` und Compose-Pfad
+   `compose.yaml` auswählen. Der Stack verwendet ein fertiges Image und
+   benötigt keine relativen Datei-Mounts.
 
-2. In der Datei `zone_name`, `console_token` und `auth_password` setzen.
-   `zone_name` ist die in der Hetzner Console verwaltete Zone, z. B.
-   `example.com`; der Router sendet den vollständigen DynDNS-Namen, z. B.
-   `zuhause.example.com`.
+3. Unter **Environment variables** in Portainer setzen:
 
-3. Die Datei vor anderen lokalen Benutzern schützen. Sie muss für UID 33
-   (`www-data` im Container) lesbar sein. Zum Beispiel auf einem Linux-Host
-   ohne User-Namespace-Remapping:
+   | Variable | Bedeutung |
+   | --- | --- |
+   | `HETZNER_ZONE` | DNS-Zone in der Hetzner Console, z. B. `example.com` |
+   | `HETZNER_API_TOKEN` | Hetzner Console API-Token mit DNS-Schreibrechten |
+   | `DDNS_AUTH_PASSWORD` | Starkes, separates Passwort für den Router |
+   | `DDNS_AUTH_USER` | Optional; Standard: `update` |
+   | `DDNS_TTL` | Optional; Standard: `300` Sekunden |
 
-   ```sh
-   sudo chown root:33 config/hetzner_dyndns.config.php
-   sudo chmod 640 config/hetzner_dyndns.config.php
-   ```
+   Keine echten Zugangsdaten ins Repository schreiben. Portainer- und
+   Docker-Administratoren können die Variablen einsehen; sie sind keine
+   verschlüsselten Secrets.
 
-   Bei Rootless Docker oder User-Namespace-Remapping die Rechte entsprechend
-   den abgebildeten Container-IDs vergeben. Keine echten Zugangsdaten ins
-   Repository oder Image schreiben.
-
-4. Starten:
-
-   ```sh
-   docker compose up -d --build
-   docker compose logs -f
-   ```
-
-   Der Retry-Dienst arbeitet ausstehende Updates alle fünf Minuten erneut ab.
-   Die SQLite-Datenbank liegt im Docker-Volume `dyndns-data`. Beim normalen
-   `docker compose down` bleibt das Volume erhalten.
+4. Stack deployen. Der Retry-Dienst arbeitet ausstehende Updates alle fünf
+   Minuten erneut ab. Die SQLite-Datenbank liegt im Docker-Volume
+   `dyndns-data`; das Volume regelmäßig sichern.
 
 5. Einen vorhandenen Reverse Proxy so konfigurieren, dass
    `https://ddns.example.com` an `http://127.0.0.1:18080` weiterleitet.
@@ -85,8 +78,8 @@ verändern; möglichst ein separates Projekt mit minimalen Rechten verwenden.
 ## Speedport Smart 3
 
 Im Expertenmodus unter **Internet → Dynamic DNS** „Anderer Anbieter“ wählen.
-Hostname ist der vollständige DynDNS-Name; Benutzername und Passwort stammen
-aus der Konfiguration. Update-Server ist der feste HTTPS-Hostname des
+Hostname ist der vollständige DynDNS-Name, z. B. `zuhause.example.com`;
+Benutzername und Passwort entsprechen den Portainer-Variablen. Update-Server ist der feste HTTPS-Hostname des
 Hetzner-Servers, Protokoll HTTPS, Port 443.
 
 Je nach Firmware kann der Speedport den Pfad selbst vorgeben und IPv4 und IPv6
@@ -101,8 +94,8 @@ ist nicht automatisch die eines Geräts im Heimnetz.
 Apache-Access-Log enthält keine Query-Strings; auch der vorgeschaltete Proxy
 muss entsprechend konfiguriert werden. Das Volume regelmäßig sichern.
 
-Das PHP-Basisimage bei Sicherheitsupdates neu bauen
-(`docker compose build --pull` und `docker compose up -d`). Der Bridge-Code
-bleibt dabei auf dem festgelegten Commit; für ein Upstream-Update müssen Commit
-und Prüfsumme im Dockerfile bewusst aktualisiert werden. PHP-Sicherheitsupdates
+Das PHP-Basisimage bei Sicherheitsupdates über den GitHub-Workflow neu bauen
+und in Portainer mit dem neuen Image redeployen. Der Bridge-Code bleibt dabei
+auf dem festgelegten Commit; für ein Upstream-Update müssen Commit und
+Prüfsumme im Dockerfile bewusst aktualisiert werden. PHP-Sicherheitsupdates
 und die Sicherheitshinweise im Upstream-Projekt beachten.
