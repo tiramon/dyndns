@@ -1,6 +1,6 @@
 services:
   bridge:
-    image: ghcr.io/tiramon/dyndns:latest
+    image: ghcr.io/tiramon/dyndns:v1.0.0
     restart: unless-stopped
     environment: &bridge-environment
       DDNS_AUTH_USER: ${DDNS_AUTH_USER:-update}
@@ -15,7 +15,7 @@ services:
       - dyndns-data:/var/lib/dyndns
 
   retry:
-    image: ghcr.io/tiramon/dyndns:latest
+    image: ghcr.io/tiramon/dyndns:v1.0.0
     restart: unless-stopped
     environment: *bridge-environment
     user: "33:33"

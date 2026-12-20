@@ -23,10 +23,11 @@ verändern; möglichst ein separates Projekt mit minimalen Rechten verwenden.
 
 ## Einrichtung mit Portainer
 
-1. Die GitHub Action `Build and publish image` baut bei Änderungen auf `main`
-   das Image `ghcr.io/tiramon/dyndns:latest`. Nach dem ersten Push muss der
-   Workflow erfolgreich abgeschlossen sein. Das GHCR-Paket muss öffentlich
-   sein oder in Portainer eine Registry-Anmeldung eingerichtet werden.
+1. Die GitHub Action `Build and publish image` baut beim Push eines
+   Versions-Tags wie `v1.0.0` das gleichnamige Image
+   `ghcr.io/tiramon/dyndns:v1.0.0`. Vor dem Deploy muss der Workflow
+   erfolgreich abgeschlossen sein. Das GHCR-Paket muss öffentlich sein oder
+   in Portainer eine Registry-Anmeldung eingerichtet werden.
 
 2. In Portainer unter **Stacks → Add stack → Git repository** das Repository
    `https://github.com/tiramon/dyndns.git`, Branch `main` und Compose-Pfad
@@ -94,8 +95,23 @@ ist nicht automatisch die eines Geräts im Heimnetz.
 Apache-Access-Log enthält keine Query-Strings; auch der vorgeschaltete Proxy
 muss entsprechend konfiguriert werden. Das Volume regelmäßig sichern.
 
-Das PHP-Basisimage bei Sicherheitsupdates über den GitHub-Workflow neu bauen
-und in Portainer mit dem neuen Image redeployen. Der Bridge-Code bleibt dabei
-auf dem festgelegten Commit; für ein Upstream-Update müssen Commit und
-Prüfsumme im Dockerfile bewusst aktualisiert werden. PHP-Sicherheitsupdates
-und die Sicherheitshinweise im Upstream-Projekt beachten.
+Für ein Update eine neue Version in **beiden** `image`-Zeilen der
+`compose.yaml` eintragen, committen und anschließend einen gleichnamigen
+Git-Tag auf diesem Commit erstellen und pushen, z. B.:
+
+```sh
+git tag -a v1.0.1 -m "Version 1.0.1"
+git push origin main
+git push origin v1.0.1
+```
+
+Nach erfolgreichem Workflow den Stack in Portainer aktualisieren. Neue
+Versionen immer unter einem neuen Tag veröffentlichen, bestehende Tags nicht
+überschreiben. Ein Tag ist technisch veränderbar; für einen kryptografisch
+festen Image-Stand müsste stattdessen ein Digest verwendet werden.
+
+Das PHP-Basisimage für Sicherheitsupdates mit einer neuen Version bauen.
+Der Bridge-Code bleibt dabei auf dem festgelegten Commit; für ein
+Upstream-Update müssen Commit und Prüfsumme im Dockerfile bewusst aktualisiert
+werden. PHP-Sicherheitsupdates und die Sicherheitshinweise im Upstream-Projekt
+beachten.
