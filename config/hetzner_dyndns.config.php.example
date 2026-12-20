@@ -1,0 +1,20 @@
+<?php
+
+// Copy to hetzner_dyndns.config.php and replace the placeholders.
+// This file contains credentials and must never be committed.
+return [
+    'auth_user' => 'update',
+    'auth_password' => 'REPLACE_WITH_A_LONG_RANDOM_PASSWORD',
+    'auth_realm' => 'DynDNS',
+    'history_db' => '/var/lib/dyndns/history.sqlite3',
+    'debug' => false,
+    'default_realm' => 'default',
+    'realms' => [
+        'default' => [
+            'name' => 'default',
+            'zone_name' => 'example.com',
+            'console_token' => 'REPLACE_WITH_HETZNER_CONSOLE_API_TOKEN',
+            'ttl' => 300,
+        ],
+    ],
+];

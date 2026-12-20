@@ -1,0 +1,30 @@
+services:
+  bridge:
+    image: dyndns-bridge:local
+    build: .
+    restart: unless-stopped
+    ports:
+      # The reverse proxy on the server terminates HTTPS.
+      - "127.0.0.1:18080:80"
+    volumes:
+      - ./config/hetzner_dyndns.config.php:/var/www/html/hetzner_dyndns.config.php:ro
+      - dyndns-data:/var/lib/dyndns
+
+  retry:
+    image: dyndns-bridge:local
+    restart: unless-stopped
+    user: "33:33"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          php /var/www/html/hetzner_dyndns.php --cron || echo "DynDNS retry failed" >&2
+          sleep 300
+        done
+    volumes:
+      - ./config/hetzner_dyndns.config.php:/var/www/html/hetzner_dyndns.config.php:ro
+      - dyndns-data:/var/lib/dyndns
+
+volumes:
+  dyndns-data:
+

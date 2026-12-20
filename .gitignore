@@ -1,0 +1,3 @@
+/config/hetzner_dyndns.config.php
+.env
+*.sqlite3*
